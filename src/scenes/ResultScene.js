@@ -20,7 +20,7 @@ export default class ResultScene extends Phaser.Scene {
     }).setOrigin(0.5);
     this.add.text(360, 490, [
       '距離 ' + Math.floor(distance) + ' m',
-      '第 ' + lap + ' 輪 · ' + (stage?.name ?? '未開始'),
+      '第 ' + lap + ' 輪 · ' + (stage ? '第 ' + stage.id + ' 關 · ' + stage.name : '未開始'),
       '本局金幣 ' + coinsEarned,
       '累積金幣 ' + totalCoins,
       '總分 ' + score,
@@ -35,7 +35,5 @@ export default class ResultScene extends Phaser.Scene {
     }).setOrigin(0.5);
     neonButton(this,{name:'leaderboard',x:360,y:850,width:420,height:110,label:'排行榜',fontSize:36,tone:'blue',
       action:()=>this.scene.start('LeaderboardScene',{result:this.result})});
-    neonButton(this,{name:'back-menu',x:360,y:990,width:420,height:110,label:'回到選單',fontSize:36,
-      action:()=>this.scene.start('MenuScene')});
   }
 }

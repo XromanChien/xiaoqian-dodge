@@ -1,3 +1,5 @@
+import { COSTUME_ART, registerCostumeFrames } from '../data/costumeArt.js';
+import { PREMIUM_ITEM_ART, registerPremiumItemFrames } from '../data/premiumItemArt.js';
 import { KAKA_ART, registerKakaFrames } from '../data/kakaArt.js';
 import { SKILL_ART } from '../data/skills.js';
 import { RUNNER_ART, RUNNER_FRAMES, RUN_CYCLE } from '../data/runnerArt.js';
@@ -12,6 +14,10 @@ export default class BootScene extends Phaser.Scene {
   }
 
   preload() {
+    for (const character of Object.values(COSTUME_ART)) for (const art of Object.values(character)) {
+      if (art.url) this.load.image(art.key, art.url);
+    }
+    this.load.image(PREMIUM_ITEM_ART.key,PREMIUM_ITEM_ART.url);
     this.load.image(KAKA_ART.key, KAKA_ART.url);
     this.load.image(RUNNER_ART.key, RUNNER_ART.url);
     this.load.image(RUN_CYCLE.key, RUN_CYCLE.url);
@@ -26,6 +32,10 @@ export default class BootScene extends Phaser.Scene {
   }
 
   create() {
+    for (const character of Object.values(COSTUME_ART)) for (const art of Object.values(character)) {
+      if (art.url && this.textures.exists(art.key)) registerCostumeFrames(this.textures.get(art.key));
+    }
+    registerPremiumItemFrames(this.textures.get(PREMIUM_ITEM_ART.key));
     const buttons = this.textures.get('neon-buttons');
     const source = buttons.getSourceImage();
     buttons.add('gold',0,0,0,source.width,Math.floor(source.height/2));
@@ -44,3 +54,4 @@ export default class BootScene extends Phaser.Scene {
     this.scene.start('MenuScene');
   }
 }
+

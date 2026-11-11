@@ -1,3 +1,4 @@
+import { drawNovelHeadwear } from './headwearArt.js';
 import { ITEM_BY_ID } from '../data/shopItems.js';
 import { EQUIPMENT_ANCHORS } from '../data/equipmentAnchors.js';
 
@@ -80,6 +81,7 @@ export default class EquipmentRenderer {
   }
   drawHat(g,[cx,cy,width],item){
     const x=cx*1000,y=cy*1000,w=width*1000;
+    if (drawNovelHeadwear(g,x,y,w,item)) return;
     g.fillStyle(0x101722,.28).fillEllipse(x,y+w*.24,w*1.08,w*.25);
     if(item.id==='magic-hat'){
       g.fillStyle(0x181c29).fillEllipse(x,y+w*.28,w*1.42,w*.24);

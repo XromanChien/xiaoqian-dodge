@@ -1,4 +1,6 @@
 import { EQUIPMENT_SLOTS, ITEM_BY_ID } from '../data/shopItems.js';
+import { getCostume, getCostumePrice, ownsCostume, getCostumeForEquipment } from '../data/costumes.js';
+export { getCostumePrice, ownsCostume } from '../data/costumes.js';
 export const PROFILE_KEY = 'xiaoqian-dodge.profile.v1';
 export const LEGACY_COIN_KEY = 'xiaoqian-dodge.totalCoins';
 let memoryProfile = null;
@@ -18,7 +20,9 @@ function normalize(raw = {}) {
   };
   const equipped = cleanEquipment(raw.equipped ?? equipmentByCharacter[character]);
   equipmentByCharacter[character] = equipped;
-  return { version: 1, totalCoins: coins(raw.totalCoins), character, ownedItems, equipped, equipmentByCharacter };
+  const costumeByCharacter = Object.fromEntries(Object.entries(equipmentByCharacter).map(([id, equipment]) => [id, getCostumeForEquipment(equipment)]));
+  return { version: 1, totalCoins: coins(raw.totalCoins), character, ownedItems, equipped, equipmentByCharacter,
+    costumeId: costumeByCharacter[character], costumeByCharacter };
 }
 
 export function loadProfile() {
@@ -81,5 +85,27 @@ export function selectCharacter(id) {
   profile.equipmentByCharacter[profile.character] = profile.equipped;
   profile.character = id;
   profile.equipped = profile.equipmentByCharacter[id];
+  return saveProfile(profile);
+}
+
+export function purchaseCostume(id) {
+  const costume = getCostume(id);
+  if (!costume) return { ok: false, message: '找不到此套裝。' };
+  const profile = loadProfile();
+  if (ownsCostume(profile, id)) return { ok: false, message: '已擁有整套造型，不會重複扣款。' };
+  const price = getCostumePrice(profile, id);
+  if (profile.totalCoins < price) return { ok: false, message: '金幣不足，先跑一局收集金幣吧！' };
+  profile.totalCoins -= price;
+  profile.ownedItems = [...new Set([...profile.ownedItems, ...costume.components])];
+  const result = saveProfile(profile);
+  return { ...result, message: result.ok ? '已購買 ' + costume.name + '，可點選裝備。' : result.message };
+}
+
+export function equipCostume(id) {
+  const costume = getCostume(id);
+  if (!costume) return { ok: false, message: '找不到此套裝。' };
+  const profile = loadProfile();
+  if (!ownsCostume(profile, id)) return { ok: false, message: '尚未擁有整套造型。' };
+  profile.equipped = { ...costume.equipment };
   return saveProfile(profile);
 }

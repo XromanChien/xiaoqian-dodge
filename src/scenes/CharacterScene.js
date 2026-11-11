@@ -1,6 +1,6 @@
 import { primaryButton } from '../ui/navigationUi.js';
 import Phaser from 'phaser';
-import { loadProfile, selectCharacter } from '../storage/profileStorage.js';
+import { selectCharacter } from '../storage/profileStorage.js';
 import { artBackground, artHotspot, artLabel, artPanel } from '../ui/artUi.js';
 
 // UI crops use the original design's 941x1672 coordinate system.
@@ -13,7 +13,7 @@ function frame(scene, key, name, x, y, w, h) {
 }
 const CHARACTERS = [
   { id: 'xiaoqian', name: '小錢', art: 'character-art', intro: '來自台北的熱血少年小錢，\n動作靈活、反應超快，\n用閃身步穿越城市障礙！' },
-  { id: 'kaka', name: '咔咔', art: 'kaka-character-art', intro: '咔咔綁著長長的雙辮，\n穿上水手服輕巧閃身，\n和小錢一起奔向終點！' },
+  { id: 'kaka', name: '咔咔', art: 'kaka-character-art', intro: '咔咔綁著長長的雙辮，\n穿著格紋制服輕巧閃身，\n和小錢一起奔向終點！' },
 ];
 export default class CharacterScene extends Phaser.Scene {
   constructor() { super('CharacterScene'); }
@@ -26,7 +26,7 @@ export default class CharacterScene extends Phaser.Scene {
     };
 
     primaryButton(this,{name:'confirm-character-shop',y:1170,
-      label:'外觀商店 ▶',action:openShop});
+      label:'更衣間 ▶',action:openShop});
     // Remove baked-in cards and the permanently selected first-card arrow.
     const strip = frame(this, 'jinlongRoad-art', 'selection-strip', 0, 325, 941, 232);
     this.add.image(0, 249, 'jinlongRoad-art', strip).setOrigin(0).setDisplaySize(720, 178);
@@ -41,7 +41,7 @@ export default class CharacterScene extends Phaser.Scene {
     artPanel(this, 555, 1375, 363, 40, 0x071a36, 0.94);
     artLabel(this, 736, 1395, '能力相同 · 能力條僅為展示', 17, '#bdefff');
     this.status = this.add.text(360,1245,'',{fontFamily:'system-ui',fontSize:'20px',color:'#ffcc99'}).setOrigin(.5);
-    this.previewCharacter(loadProfile().character);
+    this.previewCharacter('xiaoqian');
   }
   createCard(index) {
     const data = CHARACTERS[index], x = 22 + index * 139, y = 266, w = 122, h = 143;
@@ -84,5 +84,3 @@ export default class CharacterScene extends Phaser.Scene {
     this.status.setText('');
   }
 }
-
-

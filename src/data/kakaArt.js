@@ -1,4 +1,4 @@
-import url from '../../image/characters/kaka-poses-v4.png';
+import url from '../../image/characters/kaka-poses-v6.png';
 export const KAKA_ART = { key: 'kaka-poses', url };
 // Equal 3x3 atlas; bounds derive from actual texture size to avoid resampling.
 export function registerKakaFrames(texture) {
