@@ -13,6 +13,7 @@ export default class SkillManager {
     if (this.destroyed || this.scene.ended || !this.scene.sys.isActive() || this.active || !SKILLS[kind]) return false;
     this.active = { kind, elapsed: 0, impacted: false };
     this.lastHit = false;
+    this.scene.actionVoice.play(kind);
     return true;
   }
 

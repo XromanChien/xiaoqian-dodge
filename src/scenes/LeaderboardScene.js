@@ -15,7 +15,7 @@ export default class LeaderboardScene extends Phaser.Scene {
       <p class="lb-note">姓名與金幣會公開顯示。每局可登錄一次，同金幣並列名次。</p>
       <p class="lb-status" role="status" aria-live="polite"></p>
       <div class="lb-scroll"><table><thead><tr><th>名次</th><th>玩家</th><th>金幣</th></tr></thead><tbody></tbody></table></div>
-      <div class="lb-actions"><button class="lb-refresh">重新整理</button><button class="lb-back">返回本局統計</button></div>`;
+      <div class="lb-actions"><button class="lb-refresh">重新整理</button><button class="lb-back">返回本局統計</button><button class="lb-home">回主畫面</button></div>`;
     const layout = document.createElement('div');
     layout.className = 'lb-layout';
     layout.append(...panel.childNodes);
@@ -33,7 +33,8 @@ export default class LeaderboardScene extends Phaser.Scene {
     this.form.onsubmit = event => { event.preventDefault(); this.submit(); };
     this.refreshButton.onclick = () => this.refresh();
     const backButton = panel.querySelector('.lb-back');
-    backButton.textContent = result ? '返回本局統計' : '返回首頁';
+    backButton.hidden = !result;
+    panel.querySelector('.lb-home').onclick = () => this.scene.start('MenuScene');
     backButton.onclick = () => result ? this.scene.start('ResultScene', this.result) : this.scene.start('MenuScene');
     if (!result) {
       this.form.hidden = true;
@@ -46,6 +47,7 @@ export default class LeaderboardScene extends Phaser.Scene {
       this.form.onsubmit = null;
       this.refreshButton.onclick = null;
       panel.querySelector('.lb-back').onclick = null;
+      panel.querySelector('.lb-home').onclick = null;
       panel.remove();
     });
     this.refresh();

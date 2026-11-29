@@ -1,46 +1,47 @@
-// Drop the user's original recording here; absent recordings produce no network request.
-const recordings = import.meta.glob('./clips/shanshenbu.{mp3,wav,ogg,m4a}', {
-  eager: true, query: '?url', import: 'default',
-});
-export const DODGE_VOICE_KEY = 'xiaoqian-dodge-voice';
-export const DODGE_VOICE_URL = Object.entries(recordings).sort(([a], [b]) => a.localeCompare(b))[0]?.[1];
+import dodgeUrl from './clips/processed/dodge.wav';
+import attackUrl from './clips/processed/attack.wav';
+import guardUrl from './clips/processed/guard.wav';
 
+export const ACTION_VOICES = {
+  dodge: { key: 'xiaoqian-dodge-voice', url: dodgeUrl },
+  attack: { key: 'xiaoqian-attack-voice', url: attackUrl },
+  guard: { key: 'xiaoqian-guard-voice', url: guardUrl },
+};
+
+// One voice channel: successful skills take priority; repeated dodges never stack.
 export default class DodgeVoice {
   constructor(scene) {
     this.scene = scene;
-    this.lastPlayed = -Infinity;
-    this.utterance = null;
+    this.sounds = new Map();
+    this.current = null;
+    this.lastDodge = -Infinity;
+    this.onPause = () => this.stop();
+    scene.events.on('pause', this.onPause);
   }
 
-  play() {
-    if (this.scene.time.now - this.lastPlayed < 650) return;
-    this.lastPlayed = this.scene.time.now;
-    if (this.scene.cache.audio.exists(DODGE_VOICE_KEY)) {
-      if (!this.sound) this.sound = this.scene.sound.add(DODGE_VOICE_KEY, { volume: 0.85 });
-      if (!this.sound.isPlaying) this.sound.play();
-      return;
-    }
-    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
-    // Browser voice only: never copy the meme video's recording or imitate its speaker.
-    if (this.utterance) return;
-    const utterance = new SpeechSynthesisUtterance('閃身步');
-    utterance.lang = 'zh-TW';
-    utterance.rate = 1.35;
-    utterance.volume = 0.8;
-    const voice = window.speechSynthesis.getVoices().find(v => /^zh[-_]TW/i.test(v.lang))
-      ?? window.speechSynthesis.getVoices().find(v => /^zh/i.test(v.lang));
-    if (voice) utterance.voice = voice;
-    const done = () => { if (this.utterance === utterance) this.utterance = null; };
-    utterance.onend = done;
-    utterance.onerror = done;
-    this.utterance = utterance;
-    try { window.speechSynthesis.speak(utterance); } catch { done(); }
+  play(kind = 'dodge') {
+    const clip = ACTION_VOICES[kind];
+    if (!this.scene || !clip || !this.scene.cache.audio.exists(clip.key)
+      || this.scene.sound.locked || this.scene.sound.mute) return false;
+    if (kind === 'dodge' && (this.current?.isPlaying
+      || this.scene.time.now - this.lastDodge < 650)) return false;
+    if (kind === 'dodge') this.lastDodge = this.scene.time.now;
+    this.stop();
+    if (!this.sounds.has(kind)) this.sounds.set(kind, this.scene.sound.add(clip.key, { volume: 0.85 }));
+    this.current = this.sounds.get(kind);
+    return this.current.play();
+  }
+
+  stop() {
+    this.current?.stop();
+    this.current = null;
   }
 
   destroy() {
-    this.sound?.destroy();
-    if (this.utterance) window.speechSynthesis?.cancel();
-    this.utterance = null;
+    this.stop();
+    this.scene?.events.off('pause', this.onPause);
+    for (const sound of this.sounds.values()) sound.destroy();
+    this.sounds.clear();
     this.scene = null;
   }
 }

@@ -35,5 +35,7 @@ export default class ResultScene extends Phaser.Scene {
     }).setOrigin(0.5);
     neonButton(this,{name:'leaderboard',x:360,y:850,width:420,height:110,label:'排行榜',fontSize:36,tone:'blue',
       action:()=>this.scene.start('LeaderboardScene',{result:this.result})});
+    neonButton(this,{name:'back-home',x:360,y:990,width:420,height:110,label:'回主畫面',fontSize:36,tone:'gold',
+      action:()=>this.scene.start('MenuScene')});
   }
 }

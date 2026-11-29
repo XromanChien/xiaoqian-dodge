@@ -1,6 +1,5 @@
 import { RUN_CYCLE } from '../data/runnerArt.js';
 import { SKILL_ART, SKILLS } from '../data/skills.js';
-import DodgeVoice from '../audio/DodgeVoice.js';
 
 // Responds to successful lane changes; never changes lane position or collision size.
 export default class RunnerAnimator {
@@ -10,13 +9,12 @@ export default class RunnerAnimator {
     this.elapsed = 1000;
     this.stride = 0;
     this.direction = 0;
-    this.voice = new DodgeVoice(scene);
     this.onDodge = direction => {
       if (scene.skills?.active) return;
       this.direction = direction;
       this.elapsed = 0;
       appearance.setPose(direction < 0 ? 'left' : 'right');
-      this.voice.play();
+      scene.actionVoice.play('dodge');
     };
     scene.events.on('runner-dodge', this.onDodge);
   }
@@ -60,6 +58,5 @@ export default class RunnerAnimator {
 
   destroy() {
     this.scene.events.off('runner-dodge', this.onDodge);
-    this.voice.destroy();
   }
 }

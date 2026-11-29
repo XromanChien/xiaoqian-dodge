@@ -1,4 +1,5 @@
 import SkillManager from '../managers/SkillManager.js';
+import DodgeVoice from '../audio/DodgeVoice.js';
 import SkillControls from '../input/SkillControls.js';
 import RunnerAnimator from '../world/RunnerAnimator.js';
 import Phaser from 'phaser';
@@ -46,6 +47,7 @@ export default class GameScene extends Phaser.Scene {
     this.character = this.add.container(lanePositions[1], playerY, [shadow, this.appearance])
       .setDepth(feetY);
     this.movement = new LaneMovementController(this, this.character, { lanePositions });
+    this.actionVoice = new DodgeVoice(this);
     this.runnerAnimator = new RunnerAnimator(this, this.appearance);
 
     this.skills = new SkillManager(this);
@@ -89,6 +91,7 @@ export default class GameScene extends Phaser.Scene {
       this.skillControls.destroy();
       this.skills.destroy();
       this.runnerAnimator.destroy();
+      this.actionVoice.destroy();
       this.coinManager.destroy();
       this.obstacleManager.destroy();
       this.movement.destroy();

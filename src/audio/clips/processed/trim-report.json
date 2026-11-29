@@ -1,0 +1,32 @@
+[
+  {
+    "name": "閃身步",
+    "key": "dodge",
+    "sr": 44100,
+    "start": 0.18,
+    "end": 1.4,
+    "duration": 1.4293197278911565,
+    "threshold": 0.006,
+    "trimmedDuration": 1.22
+  },
+  {
+    "name": "浪子踢球",
+    "key": "attack",
+    "sr": 44100,
+    "start": 0.8,
+    "end": 1.96265306122449,
+    "duration": 1.96265306122449,
+    "threshold": 0.006,
+    "trimmedDuration": 1.1626530612244899
+  },
+  {
+    "name": "狗熊哆嗦毛",
+    "key": "guard",
+    "sr": 44100,
+    "start": 1.14,
+    "end": 3.73,
+    "duration": 3.733310657596372,
+    "threshold": 0.012566589469763478,
+    "trimmedDuration": 2.59
+  }
+]

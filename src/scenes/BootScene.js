@@ -3,7 +3,7 @@ import { PREMIUM_ITEM_ART, registerPremiumItemFrames } from '../data/premiumItem
 import { KAKA_ART, registerKakaFrames } from '../data/kakaArt.js';
 import { SKILL_ART } from '../data/skills.js';
 import { RUNNER_ART, RUNNER_FRAMES, RUN_CYCLE } from '../data/runnerArt.js';
-import { DODGE_VOICE_KEY, DODGE_VOICE_URL } from '../audio/DodgeVoice.js';
+import { ACTION_VOICES } from '../audio/DodgeVoice.js';
 import Phaser from 'phaser';
 import { STAGE_ART } from '../data/stageArt.js';
 import { SCREEN_ART } from '../data/screenArt.js';
@@ -22,7 +22,7 @@ export default class BootScene extends Phaser.Scene {
     this.load.image(RUNNER_ART.key, RUNNER_ART.url);
     this.load.image(RUN_CYCLE.key, RUN_CYCLE.url);
     for (const art of Object.values(SKILL_ART)) this.load.image(art.key, art.url);
-    if (DODGE_VOICE_URL) this.load.audio(DODGE_VOICE_KEY, DODGE_VOICE_URL);
+    for (const { key, url } of Object.values(ACTION_VOICES)) this.load.audio(key, url);
     const label = this.add.text(360, 610, '場景載入中 0%', {
       fontFamily: 'system-ui, "Microsoft JhengHei", sans-serif', fontSize: '28px', color: '#ffffff'
     }).setOrigin(0.5);
