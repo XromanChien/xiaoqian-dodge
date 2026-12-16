@@ -1,0 +1,20 @@
+[
+  {
+    "out": "kaka-dodge",
+    "end": 2.42,
+    "start": 1.39,
+    "file": "咔閃身步.m4a"
+  },
+  {
+    "out": "kaka-attack",
+    "end": 2.1,
+    "start": 1.0,
+    "file": "咔浪子踢球.m4a"
+  },
+  {
+    "out": "kaka-guard",
+    "end": 3.94,
+    "start": 0.07,
+    "file": "咔狗熊哆嗦毛.m4a"
+  }
+]

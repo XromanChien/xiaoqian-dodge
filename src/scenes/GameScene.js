@@ -1,3 +1,4 @@
+import { loadProfile } from '../storage/profileStorage.js';
 import SkillManager from '../managers/SkillManager.js';
 import DodgeVoice from '../audio/DodgeVoice.js';
 import SkillControls from '../input/SkillControls.js';
@@ -43,11 +44,12 @@ export default class GameScene extends Phaser.Scene {
     const feetY = playerY + 60;
     const lanePositions = this.road.lanePositionsAt(feetY);
     const shadow = this.add.ellipse(0, 60, 100, 26, 0x0b1824, 0.45);
-    this.appearance = createCharacterAppearance(this);
+    const profile = loadProfile();
+    this.appearance = createCharacterAppearance(this, profile);
     this.character = this.add.container(lanePositions[1], playerY, [shadow, this.appearance])
       .setDepth(feetY);
     this.movement = new LaneMovementController(this, this.character, { lanePositions });
-    this.actionVoice = new DodgeVoice(this);
+    this.actionVoice = new DodgeVoice(this, profile.character);
     this.runnerAnimator = new RunnerAnimator(this, this.appearance);
 
     this.skills = new SkillManager(this);
