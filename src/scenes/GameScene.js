@@ -1,3 +1,4 @@
+import { trackGameEvent } from '../services/gameAnalytics.js';
 import { loadProfile } from '../storage/profileStorage.js';
 import SkillManager from '../managers/SkillManager.js';
 import DodgeVoice from '../audio/DodgeVoice.js';
@@ -45,6 +46,7 @@ export default class GameScene extends Phaser.Scene {
     const lanePositions = this.road.lanePositionsAt(feetY);
     const shadow = this.add.ellipse(0, 60, 100, 26, 0x0b1824, 0.45);
     const profile = loadProfile();
+    this.characterId = profile.character;
     this.appearance = createCharacterAppearance(this, profile);
     this.character = this.add.container(lanePositions[1], playerY, [shadow, this.appearance])
       .setDepth(feetY);
@@ -85,6 +87,7 @@ export default class GameScene extends Phaser.Scene {
         this.stageLabel.setText(stage.id + ' / 12  ' + stage.name + (section ? ' · ' + section.name : ''));
       },
     });
+    trackGameEvent('game_start', { character_id: this.characterId });
     this.stageManager.start();
     this.syncRoadAlignment();
     this.refreshDistanceLabel();
@@ -103,6 +106,11 @@ export default class GameScene extends Phaser.Scene {
   }
 
   applyStage(stage, previous) {
+    trackGameEvent('stage_reached', {
+      character_id: this.characterId,
+      stage_number: stage.id,
+      lap_number: this.stageManager.lap,
+    });
     const backgroundKey = stage.sections?.[0]?.backgroundKey ?? stage.backgroundKey;
     this.backdrop.show(backgroundKey, stage.length);
     const palette = BACKGROUNDS[backgroundKey];
@@ -145,6 +153,13 @@ export default class GameScene extends Phaser.Scene {
     this.ended = true;
     this.movement.destroy();
     this.playerInput.destroy();
+    trackGameEvent('game_end', {
+      character_id: this.characterId,
+      stage_number: this.stageManager.currentStage.id,
+      lap_number: this.stageManager.lap,
+      distance_m: Math.floor(this.stageManager.distance),
+      coins_earned: this.coinsEarned,
+    });
     const wallet = bankCoins(this.coinsEarned);
     this.scene.start('ResultScene', { reason, distance: this.stageManager.distance,
       lap: this.stageManager.lap, health: this.health, stage: this.stageManager.currentStage,

@@ -1,5 +1,6 @@
 import { installMusic } from './audio/music.js';
 import Phaser from 'phaser';
+import { initGameAnalytics } from './services/gameAnalytics.js';
 import './style.css';
 import BootScene from './scenes/BootScene.js';
 import MenuScene from './scenes/MenuScene.js';
@@ -8,6 +9,8 @@ import ShopScene from './scenes/ShopScene.js';
 import GameScene from './scenes/GameScene.js';
 import ResultScene from './scenes/ResultScene.js';
 import LeaderboardScene from './scenes/LeaderboardScene.js';
+
+initGameAnalytics();
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
