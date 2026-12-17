@@ -5,12 +5,14 @@ export default class SkillManager {
   constructor(scene) {
     this.scene = scene;
     this.active = null;
+    this.guardCooldownMs = 0;
     this.lastHit = false;
     this.destroyed = false;
   }
 
   activate(kind) {
     if (this.destroyed || this.scene.ended || !this.scene.sys.isActive() || this.active || !SKILLS[kind]) return false;
+    if (kind === 'guard' && this.guardCooldownMs > 0) return false;
     this.active = { kind, elapsed: 0, impacted: false };
     this.lastHit = false;
     this.scene.actionVoice.play(kind);
@@ -20,6 +22,7 @@ export default class SkillManager {
   get invincible() { return this.active?.kind === 'guard'; }
 
   update(delta) {
+    this.guardCooldownMs = Math.max(0, this.guardCooldownMs - delta);
     if (!this.active) return;
     const state = this.active;
     state.elapsed += delta;
@@ -27,7 +30,13 @@ export default class SkillManager {
       state.impacted = true;
       this.lastHit = this.scene.obstacleManager.kickNearest(SKILLS.attack.rangeMetres);
     }
-    if (state.elapsed >= SKILLS[state.kind].durationMs) this.active = null;
+    const duration = SKILLS[state.kind].durationMs;
+    if (state.elapsed >= duration) {
+      if (state.kind === 'guard') {
+        this.guardCooldownMs = Math.max(0, SKILLS.guard.cooldownMs - (state.elapsed - duration));
+      }
+      this.active = null;
+    }
   }
 
   destroy() { this.destroyed = true; this.active = null; this.scene = null; }

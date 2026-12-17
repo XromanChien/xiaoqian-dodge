@@ -9,5 +9,5 @@ export const SKILL_ART = {
 };
 export const SKILLS = {
   attack: { ...ATTACK_TIMING, rangeMetres: 18 },
-  guard: { durationMs: 3000, frameMs: 125 },
+  guard: { durationMs: 3000, cooldownMs: 5000, frameMs: 125 },
 };

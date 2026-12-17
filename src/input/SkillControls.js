@@ -31,10 +31,12 @@ export default class SkillControls {
     for (const button of this.buttons) {
       const selected = active?.kind === button.kind;
       const remaining = selected ? Math.max(0, SKILLS[active.kind].durationMs - active.elapsed) : 0;
-      button.plate.setAlpha(active && !selected ? 0.45 : 1);
-      button.title.setAlpha(active && !selected ? 0.5 : 1);
-      button.hint.setText(selected ? (remaining / 1000).toFixed(1) + ' 秒' : active ? '稍候' : button.subtitle);
-      button.meter.setScale(selected ? remaining / SKILLS[active.kind].durationMs : active ? 0 : 1, 1);
+      const cooldown = button.kind === 'guard' ? this.skills.guardCooldownMs : 0;
+      const unavailable = cooldown > 0 || (active && !selected);
+      button.plate.setAlpha(unavailable ? 0.45 : 1);
+      button.title.setAlpha(unavailable ? 0.5 : 1);
+      button.hint.setText(selected ? (remaining / 1000).toFixed(1) + ' 秒' : cooldown > 0 ? '冷卻 ' + Math.ceil(cooldown / 1000) + ' 秒' : active ? '稍候' : button.subtitle);
+      button.meter.setScale(selected ? remaining / SKILLS[active.kind].durationMs : cooldown > 0 ? 1 - cooldown / SKILLS.guard.cooldownMs : active ? 0 : 1, 1);
     }
     this.aura.setVisible(this.skills.invincible).setPosition(this.scene.character.x, this.scene.character.y - 40);
     if (this.skills.invincible) this.aura.setAlpha(0.7 + 0.2 * Math.sin(active.elapsed / 85));
