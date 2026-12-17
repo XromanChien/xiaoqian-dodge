@@ -24,7 +24,7 @@
             250,
             835
           ],
-          "durationMs": 120
+          "durationMs": 180
         },
         {
           "name": "knee",
@@ -38,7 +38,7 @@
             250,
             835
           ],
-          "durationMs": 100
+          "durationMs": 240
         },
         {
           "name": "impact",
@@ -52,7 +52,7 @@
             250,
             835
           ],
-          "durationMs": 100
+          "durationMs": 180
         },
         {
           "name": "recover",
@@ -66,11 +66,11 @@
             250,
             835
           ],
-          "durationMs": 180
+          "durationMs": 400
         }
       ],
       "impactFrame": 2,
-      "effect": "220ms impact, knock nearest same-lane obstacle within 18m away, 500ms action"
+      "effect": "420ms impact, knock nearest same-lane obstacle within 18m away, 1000ms action"
     },
     {
       "file": "xiaoqian-bear-shiver.png",
@@ -136,7 +136,7 @@
       ],
       "suggestedCycles": 6,
       "effectDurationMs": 3000,
-      "effect": "invincible for 3000ms of gameplay time"
+      "effect": "3000ms invincibility; 240ms preparation, alternating weight shift, final 300ms recovery; timing in src/data/actionMotion.js"
     }
   ]
 }

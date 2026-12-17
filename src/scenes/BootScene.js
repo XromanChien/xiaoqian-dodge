@@ -1,3 +1,5 @@
+import { prepareBearAtlas } from '../world/prepareBearAtlas.js';
+import { BEAR_ACTION_ART, registerBearActionFrames } from '../data/bearActionArt.js';
 import { COSTUME_ART, registerCostumeFrames } from '../data/costumeArt.js';
 import { PREMIUM_ITEM_ART, registerPremiumItemFrames } from '../data/premiumItemArt.js';
 import { KAKA_ART, registerKakaFrames } from '../data/kakaArt.js';
@@ -14,6 +16,8 @@ export default class BootScene extends Phaser.Scene {
   }
 
   preload() {
+    const bearTextures = new Map(BEAR_ACTION_ART.filter(art => art.url).map(art => [art.key, art.url]));
+    for (const [key, url] of bearTextures) this.load.image(key, url);
     for (const character of Object.values(COSTUME_ART)) for (const art of Object.values(character)) {
       if (art.url) this.load.image(art.key, art.url);
     }
@@ -34,6 +38,9 @@ export default class BootScene extends Phaser.Scene {
   }
 
   create() {
+    for (const key of new Set(BEAR_ACTION_ART.map(art => art.key))) {
+      if (this.textures.exists(key)) prepareBearAtlas(this, key, BEAR_ACTION_ART.filter(art => art.key === key));
+    }
     for (const character of Object.values(COSTUME_ART)) for (const art of Object.values(character)) {
       if (art.url && this.textures.exists(art.key)) registerCostumeFrames(this.textures.get(art.key));
     }

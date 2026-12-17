@@ -1,5 +1,6 @@
 import { RUN_CYCLE } from '../data/runnerArt.js';
-import { SKILL_ART, SKILLS } from '../data/skills.js';
+import { SKILLS } from '../data/skills.js';
+import { attackMotion, dodgeMotion } from '../data/actionMotion.js';
 
 // Responds to successful lane changes; never changes lane position or collision size.
 export default class RunnerAnimator {
@@ -22,34 +23,34 @@ export default class RunnerAnimator {
   update(delta, speedMultiplier = 1) {
     const skill = this.scene.skills?.active;
     if (skill) {
-      let index = 0;
-      if (skill.kind === 'guard') index = Math.floor(skill.elapsed / SKILLS.guard.frameMs) % 4;
-      else {
-        let boundary = 0;
-        for (const [i, frame] of SKILL_ART.attack.frames.entries()) {
-          boundary += frame.durationMs; index = i; if (skill.elapsed < boundary) break;
-        }
+      if (skill.kind === 'guard') {
+        this.elapsed = 1000;
+        this.appearance.setGuardProgress(skill.elapsed, SKILLS.guard.durationMs);
+        this.appearance.setPosition(0, 60).setScale(1);
+        this.appearance.angle = 0;
+        return;
       }
+      const motion = attackMotion(skill.elapsed);
       this.elapsed = 1000;
-      this.appearance.setSkillPose(skill.kind, index);
-      this.appearance.y = 60;
+      this.appearance.setSkillPose(skill.kind, motion.frame);
+      this.appearance.setPosition(motion.shift, 60 - motion.lift);
       this.appearance.setScale(1);
-      this.appearance.angle = skill.kind === 'guard' ? Math.sin(skill.elapsed / 32) * 1.4 : 0;
+      this.appearance.angle = motion.angle;
       return;
     }
     this.stride += Math.max(0, delta * speedMultiplier);
     const runFrame = Math.floor(this.stride / RUN_CYCLE.frameMs) % RUN_CYCLE.frames.length;
     this.elapsed += delta;
     if (this.elapsed < 280) {
-      const t = this.elapsed / 280;
-      const push = Math.sin(Math.PI * t);
-      this.appearance.y = 60 + 3 * push;
-      this.appearance.angle = this.direction * 6 * push;
-      this.appearance.scaleX = 1 - 0.07 * push;
-      this.appearance.scaleY = 1 - 0.035 * push;
-      if (this.elapsed > 210) this.appearance.setRunFrame(runFrame);
+      const motion = dodgeMotion(this.elapsed, this.direction);
+      this.appearance.setPosition(0, 60 - motion.lift);
+      this.appearance.angle = motion.angle;
+      this.appearance.setScale(1);
+      if (motion.dodging) this.appearance.setPose(this.direction < 0 ? 'left' : 'right');
+      else this.appearance.setRunFrame(runFrame);
     } else {
       this.appearance.setRunFrame(runFrame);
+      this.appearance.x = 0;
       this.appearance.y = 60 - Math.abs(Math.sin(this.stride / RUN_CYCLE.frameMs * Math.PI / 2)) * 2;
       this.appearance.angle = Math.sin(this.stride / RUN_CYCLE.frameMs * Math.PI / 2) * 0.6;
       this.appearance.setScale(1);

@@ -1,3 +1,4 @@
+import { attachBearAction } from './bearActionAppearance.js';
 import { createCostumeAppearance } from './costumeAppearance.js';
 import { createKakaAppearance } from './kakaAppearance.js';
 import { SKILL_ART } from '../data/skills.js';
@@ -40,6 +41,6 @@ export function createCharacterAppearance(scene, profile = loadProfile()) {
     equipment.draw(pose);
   };
   rig.setPose('run');
-  return rig;
+  return attachBearAction(scene, rig, profile);
 }
 

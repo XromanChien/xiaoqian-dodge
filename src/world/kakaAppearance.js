@@ -1,3 +1,5 @@
+import { attachBearAction } from './bearActionAppearance.js';
+import { COMPACT_SKILL_FRAMES } from '../data/actionMotion.js';
 import EquipmentRenderer from './EquipmentRenderer.js';
 import { KAKA_EQUIPMENT_ANCHORS } from '../data/kakaEquipmentAnchors.js';
 import { KAKA_ART } from '../data/kakaArt.js';
@@ -13,6 +15,6 @@ export function createKakaAppearance(scene, profile) {
   rig.setPose = name => set(name === 'left' ? 5 : name === 'right' ? 6 : 1);
   rig.setRunFrame = index => set(1 + index % 4);
   // Preparation / impact / recovery use her own poses, never Xiaoqian's art.
-  rig.setSkillPose = (kind, index) => set(kind === 'guard' ? (index % 2 ? 8 : 1) : (index === 1 || index === 2 ? 7 : 1));
-  return rig;
+  rig.setSkillPose = (kind, index) => set(COMPACT_SKILL_FRAMES[kind]?.[index] ?? 1);
+  return attachBearAction(scene, rig, profile);
 }
