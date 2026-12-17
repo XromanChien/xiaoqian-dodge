@@ -6,13 +6,14 @@ export const ay = y => y * 1280 / ART_HEIGHT;
 export function artBackground(scene, key) {
   return scene.add.image(0, 0, key, '__BASE').setOrigin(0).setDisplaySize(720, 1280);
 }
+import { playButtonSound } from '../audio/buttonSounds.js';
 export function artHotspot(scene, name, x, y, width, height, action) {
   const zone = scene.add.zone(ax(x + width / 2), ay(y + height / 2), ax(width), ay(height))
     .setName(name).setInteractive({ useHandCursor: true });
   const glow = scene.add.rectangle(zone.x, zone.y, zone.width, zone.height, 0xffffff, 0.12).setVisible(false);
   zone.on('pointerover', () => glow.setVisible(true));
   zone.on('pointerout', () => glow.setVisible(false));
-  zone.on('pointerdown', action);
+  zone.on('pointerdown', () => { playButtonSound(scene); action(); });
   return zone;
 }
 export function artLabel(scene, x, y, label, size = 24, color = '#ffffff') {

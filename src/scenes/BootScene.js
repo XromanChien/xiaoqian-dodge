@@ -1,3 +1,5 @@
+import { preloadMusic } from '../audio/music.js';
+import { preloadButtonSounds } from '../audio/buttonSounds.js';
 import { prepareBearAtlas } from '../world/prepareBearAtlas.js';
 import { BEAR_ACTION_ART, registerBearActionFrames } from '../data/bearActionArt.js';
 import { COSTUME_ART, registerCostumeFrames } from '../data/costumeArt.js';
@@ -16,6 +18,8 @@ export default class BootScene extends Phaser.Scene {
   }
 
   preload() {
+    preloadMusic(this);
+    preloadButtonSounds(this);
     const bearTextures = new Map(BEAR_ACTION_ART.filter(art => art.url).map(art => [art.key, art.url]));
     for (const [key, url] of bearTextures) this.load.image(key, url);
     for (const character of Object.values(COSTUME_ART)) for (const art of Object.values(character)) {

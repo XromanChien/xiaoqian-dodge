@@ -1,3 +1,4 @@
+import { playButtonSound } from '../audio/buttonSounds.js';
 import Phaser from 'phaser';
 import ProductScroller from '../ui/ProductScroller.js';
 import { primaryButton } from '../ui/navigationUi.js';
@@ -42,9 +43,10 @@ export default class ShopScene extends Phaser.Scene {
       this.costumeCard(costume,i);
       this.products.add(this.children.list.filter(object=>!before.has(object)));
     });
-    primaryButton(this,{name:'start-game',y:1224,label:'開始遊戲 ▶',action:()=>{
-      if(!this.profile.costumeId){this.notice.setText('請先裝備一套造型，原持有道具仍保留。');return;}
-      if(!this.isReady(this.profile.costumeId)){this.notice.setText('目前裝備素材尚未就緒，請先裝備預設造型。');return;}
+    primaryButton(this,{name:'start-game',y:1224,label:'開始遊戲 ▶',sound:false,action:()=>{
+      if(!this.profile.costumeId){playButtonSound(this);this.notice.setText('請先裝備一套造型，原持有道具仍保留。');return;}
+      if(!this.isReady(this.profile.costumeId)){playButtonSound(this);this.notice.setText('目前裝備素材尚未就緒，請先裝備預設造型。');return;}
+      playButtonSound(this,'start');
       this.scene.start('GameScene');
     }});
   }
@@ -67,7 +69,7 @@ export default class ShopScene extends Phaser.Scene {
     this.text(x,top+150,costume.name,23);
     const owned=ownsCostume(this.profile,costume.id),price=getCostumePrice(this.profile,costume.id);
     this.text(x,top+177,owned?'已擁有':(price<costume.price?'補差額 ':'')+price.toLocaleString()+' 金幣',20,'#ffe16b');
-    const preview=()=>this.restartWith('',costume.id);
+    const preview=()=>{playButtonSound(this);this.restartWith('',costume.id);};
     // Scroller resolves release taps so scrolling never purchases or switches a preview.
     this.products.buttons.push({x,y:top+73,width:290,height:135,enabled:true,action:preview});
     const tryZone=this.button('try-'+costume.id,x,top+213,272,44,selected?'正在展示':'試穿',preview);
@@ -76,6 +78,7 @@ export default class ShopScene extends Phaser.Scene {
     const enabled=ready&&!equipped&&(owned||this.profile.totalCoins>=price);
     const action=()=>{
       const result=owned?equipCostume(costume.id):purchaseCostume(costume.id);
+      playButtonSound(this,result.ok?'confirm':'tap');
       this.restartWith(result.ok?(owned?'已裝備 '+costume.name:'已購買，請點「裝備」穿上。'):result.message,costume.id);
     };
     const label=equipped?'✓ 裝備中':!ready?'素材準備中':owned?'裝備':this.profile.totalCoins<price?'金幣不足':'購買';

@@ -1,4 +1,5 @@
 import { primaryButton } from '../ui/navigationUi.js';
+import { playButtonSound } from '../audio/buttonSounds.js';
 import Phaser from 'phaser';
 import { selectCharacter } from '../storage/profileStorage.js';
 import { artBackground, artHotspot, artLabel, artPanel } from '../ui/artUi.js';
@@ -68,7 +69,7 @@ export default class CharacterScene extends Phaser.Scene {
     const tween = this.tweens.add({ targets:glow, alpha:0.55, duration:750, yoyo:true, repeat:-1 });
     this.cards.push({id:data?.id,band,border,glow,arrow,tween});
     if(data) this.add.zone(x+w/2,y+h/2,w,h).setName(data.id+'-card')
-      .setInteractive({useHandCursor:true}).on('pointerdown',()=>this.previewCharacter(data.id));
+      .setInteractive({useHandCursor:true}).on('pointerdown',()=>{playButtonSound(this);this.previewCharacter(data.id);});
   }
   previewCharacter(id) {
     const data = CHARACTERS.find(c=>c.id===id) ?? CHARACTERS[0];

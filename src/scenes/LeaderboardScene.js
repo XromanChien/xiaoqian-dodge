@@ -1,3 +1,4 @@
+import { playButtonSound } from '../audio/buttonSounds.js';
 import Phaser from 'phaser';
 import { fetchLeaderboard, submitRun, normalizePlayerName, leaderboardConfigured } from '../services/leaderboard.js';
 
@@ -30,12 +31,15 @@ export default class LeaderboardScene extends Phaser.Scene {
     this.input.value = result?.leaderboardName || '';
     this.submitButton.disabled = !result || result.leaderboardSubmitted || !leaderboardConfigured;
     if (result?.leaderboardSubmitted) this.submitButton.textContent = '已登錄';
-    this.form.onsubmit = event => { event.preventDefault(); this.submit(); };
-    this.refreshButton.onclick = () => this.refresh();
+    this.form.onsubmit = event => { event.preventDefault(); playButtonSound(this); this.submit(); };
+    this.refreshButton.onclick = () => { playButtonSound(this); this.refresh(); };
     const backButton = panel.querySelector('.lb-back');
     backButton.hidden = !result;
-    panel.querySelector('.lb-home').onclick = () => this.scene.start('MenuScene');
-    backButton.onclick = () => result ? this.scene.start('ResultScene', this.result) : this.scene.start('MenuScene');
+    panel.querySelector('.lb-home').onclick = () => { playButtonSound(this); this.scene.start('MenuScene'); };
+    backButton.onclick = () => {
+      playButtonSound(this);
+      return result ? this.scene.start('ResultScene', this.result) : this.scene.start('MenuScene');
+    };
     if (!result) {
       this.form.hidden = true;
       panel.querySelector('.lb-run').hidden = true;

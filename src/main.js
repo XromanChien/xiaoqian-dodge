@@ -1,3 +1,4 @@
+import { installMusic } from './audio/music.js';
 import Phaser from 'phaser';
 import './style.css';
 import BootScene from './scenes/BootScene.js';
@@ -21,6 +22,8 @@ const game = new Phaser.Game({
   },
   scene: [BootScene, MenuScene, CharacterScene, ShopScene, GameScene, ResultScene, LeaderboardScene],
 });
+
+installMusic(game);
 
 // 避免開發期間模組熱更新留下重複的 canvas。
 if (import.meta.hot) {
