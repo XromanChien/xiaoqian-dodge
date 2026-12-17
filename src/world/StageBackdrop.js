@@ -15,7 +15,7 @@ export default class StageBackdrop {
     this.pending = null;
     this.transition = null;
     this.layers = [0, 1].map(() => {
-      const image = scene.add.image(360, 640, STAGE_ART.jinlongRoad.key);
+      const image = scene.add.image(360, 640, STAGE_ART.jinlongRoad.key, '__BASE');
       const container = scene.add.container(0, 0, [image]).setDepth(-2).setAlpha(0);
       return { container, image, distance: 0, length: 200, projection: null };
     });
@@ -35,7 +35,8 @@ export default class StageBackdrop {
     const previous = this.layers[this.active];
     this.active = 1 - this.active;
     const next = this.layers[this.active];
-    next.image.setTexture(art.key);
+    // UI scenes can register cropped frames on the same texture.
+    next.image.setTexture(art.key, '__BASE');
     next.distance = 0;
     next.length = Math.max(1, length);
     next.alignment = ROAD_ALIGNMENT[backgroundKey];
