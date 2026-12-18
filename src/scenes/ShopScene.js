@@ -21,6 +21,10 @@ export default class ShopScene extends Phaser.Scene {
     this.button('back-character',76,47,140,65,'‹ 選角色',()=>this.scene.start('CharacterScene'));
     this.add.graphics().fillStyle(0x061e50,.92).fillRoundedRect(496,25,204,50,22).lineStyle(2,0x4fdcff).strokeRoundedRect(496,25,204,50,22);
     this.text(598,50,'金幣 '+this.profile.totalCoins,24,'#ffe16b');
+    if (this.profile.character === 'laifu') {
+      this.showLaifuDressingRoom();
+      return;
+    }
     this.preview=createCharacterAppearance(this,{...this.profile,costumeId:this.previewId}).setPosition(315,625).setScale(1.8);
     this.preview.setRunFrame(0);
     this.add.graphics().fillStyle(0x071d4c,.9).fillRoundedRect(472,255,225,325,20).lineStyle(2,0x66dfff).strokeRoundedRect(472,255,225,325,20);
@@ -49,6 +53,22 @@ export default class ShopScene extends Phaser.Scene {
       playButtonSound(this,'start');
       this.scene.start('GameScene');
     }});
+  }
+  showLaifuDressingRoom() {
+    const figure = this.add.image(340, 665, 'laifu-shop').setOrigin(.5, 1);
+    figure.setScale(430 / figure.height);
+    this.add.graphics().fillStyle(0x0c2350, 0.96).fillRoundedRect(474, 279, 220, 206, 20)
+      .lineStyle(2, 0x48e5ff).strokeRoundedRect(474, 279, 220, 206, 20)
+      .fillStyle(0x0c2350, 0.96).fillRoundedRect(45, 795, 630, 253, 23)
+      .lineStyle(2, 0x48e5ff).strokeRoundedRect(45, 795, 630, 253, 23);
+    this.text(584, 330, '賴斧', 40, '#ffe16b');
+    this.text(584, 402, '預設造型', 24, '#e1f7ff');
+    this.text(360, 884, '暫未開放', 48, '#ffe16b');
+    this.text(360, 968, '無適合尺寸', 25, '#e1f7ff');
+    primaryButton(this, { name: 'start-game', y: 1224, label: '開始遊戲 ▶', sound: false, action: () => {
+      playButtonSound(this, 'start');
+      this.scene.start('GameScene');
+    } });
   }
   isReady(id) { return id==='default'||hasCostumeArt(this,this.profile.character,id); }
   restartWith(message='',previewId=this.previewId) {

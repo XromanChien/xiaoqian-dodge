@@ -10,6 +10,7 @@ import { RUNNER_ART, RUNNER_FRAMES, RUN_CYCLE } from '../data/runnerArt.js';
 import { CHARACTER_ACTION_VOICES } from '../audio/DodgeVoice.js';
 import Phaser from 'phaser';
 import { STAGE_ART } from '../data/stageArt.js';
+import { LAIFU_ART, registerLaifuFrames } from '../data/laifuArt.js';
 import { SCREEN_ART } from '../data/screenArt.js';
 
 export default class BootScene extends Phaser.Scene {
@@ -39,6 +40,7 @@ export default class BootScene extends Phaser.Scene {
     this.load.on('progress', value => label.setText('場景載入中 ' + Math.round(value * 100) + '%'));
     for (const { key, url } of Object.values(STAGE_ART)) this.load.image(key, url);
     for (const [key, url] of Object.entries(SCREEN_ART)) this.load.image(key, url);
+    for (const [key, { url }] of Object.entries(LAIFU_ART)) this.load.image(key, url);
   }
 
   create() {
@@ -54,6 +56,7 @@ export default class BootScene extends Phaser.Scene {
     buttons.add('gold',0,0,0,source.width,Math.floor(source.height/2));
     buttons.add('blue',0,0,Math.floor(source.height/2),source.width,Math.ceil(source.height/2));
     registerKakaFrames(this.textures.get(KAKA_ART.key));
+    registerLaifuFrames(this);
     const texture = this.textures.get(RUNNER_ART.key);
     for (const [name, bounds] of Object.entries(RUNNER_FRAMES)) {
       if (!texture.has(name)) texture.add(name, 0, ...bounds);

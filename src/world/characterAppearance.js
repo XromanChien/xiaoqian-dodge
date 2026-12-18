@@ -1,3 +1,4 @@
+import { createLaifuAppearance } from './laifuAppearance.js';
 import { attachBearAction } from './bearActionAppearance.js';
 import { createCostumeAppearance } from './costumeAppearance.js';
 import { createKakaAppearance } from './kakaAppearance.js';
@@ -8,6 +9,7 @@ import { RUNNER_ART, RUN_CYCLE } from '../data/runnerArt.js';
 
 // Presentation only. The parent container and its collision footpoint stay unchanged.
 export function createCharacterAppearance(scene, profile = loadProfile()) {
+  if (profile.character === 'laifu') return createLaifuAppearance(scene);
   if (profile.costumeId && profile.costumeId !== 'default') return createCostumeAppearance(scene, profile);
   // Legacy custom combinations are preserved in storage, but never approximated with color blocks.
   profile = { ...profile, equipped: {} };

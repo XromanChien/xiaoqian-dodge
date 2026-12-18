@@ -3,13 +3,14 @@ import { getCostume, getCostumePrice, ownsCostume, getCostumeForEquipment } from
 export { getCostumePrice, ownsCostume } from '../data/costumes.js';
 export const PROFILE_KEY = 'xiaoqian-dodge.profile.v1';
 export const LEGACY_COIN_KEY = 'xiaoqian-dodge.totalCoins';
+const CHARACTERS = ['xiaoqian', 'kaka', 'laifu'];
 let memoryProfile = null;
 const coins = value => Number.isSafeInteger(value) && value >= 0 ? value : 0;
 
 function normalize(raw = {}) {
   const ownedItems = [...new Set(Array.isArray(raw.ownedItems)
     ? raw.ownedItems.filter(id => Object.hasOwn(ITEM_BY_ID, id)) : [])];
-  const character = raw.character === 'kaka' ? 'kaka' : 'xiaoqian';
+  const character = CHARACTERS.includes(raw.character) ? raw.character : 'xiaoqian';
   const cleanEquipment = source => Object.fromEntries(EQUIPMENT_SLOTS.map(slot => {
     const id = source?.[slot.id];
     return [slot.id, ownedItems.includes(id) && ITEM_BY_ID[id]?.slot === slot.id ? id : null];
@@ -17,8 +18,9 @@ function normalize(raw = {}) {
   const equipmentByCharacter = {
     xiaoqian: cleanEquipment(raw.equipmentByCharacter?.xiaoqian ?? raw.equipped),
     kaka: cleanEquipment(raw.equipmentByCharacter?.kaka ?? {}),
+    laifu: cleanEquipment(),
   };
-  const equipped = cleanEquipment(raw.equipped ?? equipmentByCharacter[character]);
+  const equipped = character === 'laifu' ? equipmentByCharacter.laifu : cleanEquipment(raw.equipped ?? equipmentByCharacter[character]);
   equipmentByCharacter[character] = equipped;
   const costumeByCharacter = Object.fromEntries(Object.entries(equipmentByCharacter).map(([id, equipment]) => [id, getCostumeForEquipment(equipment)]));
   return { version: 1, totalCoins: coins(raw.totalCoins), character, ownedItems, equipped, equipmentByCharacter,
@@ -80,7 +82,7 @@ export function addEarnedCoins(amount) {
 }
 
 export function selectCharacter(id) {
-  if (!['xiaoqian', 'kaka'].includes(id)) return { ok: false, message: '角色尚未開放。' };
+  if (!CHARACTERS.includes(id)) return { ok: false, message: '角色尚未開放。' };
   const profile = loadProfile();
   profile.equipmentByCharacter[profile.character] = profile.equipped;
   profile.character = id;

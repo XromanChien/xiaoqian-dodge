@@ -13,8 +13,10 @@ function frame(scene, key, name, x, y, w, h) {
   return name;
 }
 const CHARACTERS = [
+
   { id: 'xiaoqian', name: '小錢', art: 'character-art', intro: '來自台北的熱血少年小錢，\n動作靈活、反應超快，\n用閃身步穿越城市障礙！' },
   { id: 'kaka', name: '咔咔', art: 'kaka-character-art', intro: '咔咔綁著長長的雙辮，\n穿著格紋制服輕巧閃身，\n和小錢一起奔向終點！' },
+  { id: 'laifu', name: '賴斧', art: 'laifu-selection', intro: '' },
 ];
 export default class CharacterScene extends Phaser.Scene {
   constructor() { super('CharacterScene'); }
@@ -41,6 +43,8 @@ export default class CharacterScene extends Phaser.Scene {
       fontSize: '18px', color: '#ffffff', lineSpacing: 9, wordWrap: { width: 225 } });
     artPanel(this, 555, 1375, 363, 40, 0x071a36, 0.94);
     artLabel(this, 736, 1395, '能力相同 · 能力條僅為展示', 17, '#bdefff');
+    // The approved Laifu panel includes its own illustrated labels and cards. Existing interactive zones remain active underneath.
+    this.laifuSelection = artBackground(this, 'laifu-selection').setVisible(false);
     this.status = this.add.text(360,1245,'',{fontFamily:'system-ui',fontSize:'20px',color:'#ffcc99'}).setOrigin(.5);
     this.previewCharacter('xiaoqian');
   }
@@ -49,7 +53,9 @@ export default class CharacterScene extends Phaser.Scene {
     const points = [{x:x+13,y},{x:x+w-13,y},{x:x+w,y:y+13},{x:x+w,y:y+h-13},
       {x:x+w-13,y:y+h},{x:x+13,y:y+h},{x,y:y+h-13},{x,y:y+13}];
     this.add.graphics().fillStyle(0x102947).fillPoints(points,true);
-    if (data) {
+    if (data?.id === 'laifu') {
+      this.add.image(x+w/2, y+57, 'laifu-portrait').setDisplaySize(w-12, 108);
+    } else if (data) {
       const head = frame(this, data.art, 'card-portrait', 42, 340, 164, 154);
       // The headshot includes its original sunny street backdrop.
       this.add.image(x+w/2, y+57, data.art, head).setDisplaySize(w-12, 108);
@@ -74,7 +80,8 @@ export default class CharacterScene extends Phaser.Scene {
   previewCharacter(id) {
     const data = CHARACTERS.find(c=>c.id===id) ?? CHARACTERS[0];
     this.selectedCharacter = data.id;
-    this.background.setTexture(data.art, '__BASE').setDisplaySize(720,1280);
+    this.laifuSelection.setVisible(data.id === 'laifu');
+    if (data.id !== 'laifu') this.background.setTexture(data.art, '__BASE').setDisplaySize(720,1280);
     for(const card of this.cards) {
       const selected = card.id===data.id;
       card.glow.setVisible(selected); card.arrow.setVisible(selected);

@@ -30,6 +30,13 @@ export default class RunnerAnimator {
         this.appearance.angle = 0;
         return;
       }
+      if (this.appearance.setAttackProgress) {
+        this.elapsed = 1000;
+        this.appearance.setAttackProgress(skill.elapsed, SKILLS.attack.durationMs);
+        this.appearance.setPosition(0, 60).setScale(1);
+        this.appearance.angle = 0;
+        return;
+      }
       const motion = attackMotion(skill.elapsed);
       this.elapsed = 1000;
       this.appearance.setSkillPose(skill.kind, motion.frame);
@@ -41,7 +48,11 @@ export default class RunnerAnimator {
     this.stride += Math.max(0, delta * speedMultiplier);
     const runFrame = Math.floor(this.stride / RUN_CYCLE.frameMs) % RUN_CYCLE.frames.length;
     this.elapsed += delta;
-    if (this.elapsed < 280) {
+    if (this.elapsed < 280 && this.appearance.setDodgeProgress) {
+      this.appearance.setDodgeProgress(this.direction, this.elapsed);
+      this.appearance.setPosition(0, 60).setScale(1);
+      this.appearance.angle = 0;
+    } else if (this.elapsed < 280) {
       const motion = dodgeMotion(this.elapsed, this.direction);
       this.appearance.setPosition(0, 60 - motion.lift);
       this.appearance.angle = motion.angle;
