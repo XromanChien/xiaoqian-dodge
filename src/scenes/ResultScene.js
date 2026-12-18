@@ -8,11 +8,11 @@ export default class ResultScene extends Phaser.Scene {
   }
 
   create({ distance = 0, reason = 'completed', stage, lap = 1, health = 3,
-    coinsEarned = 0, totalCoins = 0, coinsSaved = true,
+    coinsEarned = 0, totalCoins = 0, coinsSaved = true, characterId,
     runId = crypto.randomUUID(), leaderboardName = '', leaderboardSubmitted = false,
     score = calculateScore(distance, coinsEarned) } = {}) {
     const completed = reason === 'completed';
-    this.result = { distance, reason, stage, lap, health, coinsEarned, totalCoins, score, coinsSaved, runId, leaderboardName, leaderboardSubmitted };
+    this.result = { distance, reason, stage, lap, health, coinsEarned, totalCoins, score, coinsSaved, characterId, runId, leaderboardName, leaderboardSubmitted };
     const fontFamily = 'system-ui, "Microsoft JhengHei", sans-serif';
     this.cameras.main.setBackgroundColor('#172132');
     this.add.text(360, 270, completed ? '全程完成！' : '遊戲結束', {

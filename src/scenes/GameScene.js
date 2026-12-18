@@ -161,7 +161,7 @@ export default class GameScene extends Phaser.Scene {
       coins_earned: this.coinsEarned,
     });
     const wallet = bankCoins(this.coinsEarned);
-    this.scene.start('ResultScene', { reason, distance: this.stageManager.distance,
+    this.scene.start('ResultScene', { reason, characterId: this.characterId, distance: this.stageManager.distance,
       lap: this.stageManager.lap, health: this.health, stage: this.stageManager.currentStage,
       coinsEarned: this.coinsEarned, totalCoins: wallet.total, coinsSaved: wallet.saved,
       score: calculateScore(this.stageManager.distance, this.coinsEarned) });

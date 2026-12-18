@@ -1,6 +1,6 @@
 import { playButtonSound } from '../audio/buttonSounds.js';
 import Phaser from 'phaser';
-import { fetchLeaderboard, submitRun, normalizePlayerName, leaderboardConfigured } from '../services/leaderboard.js';
+import { fetchLeaderboard, submitRun, normalizePlayerName, leaderboardConfigured, leaderboardCharacterName } from '../services/leaderboard.js';
 
 export default class LeaderboardScene extends Phaser.Scene {
   constructor() { super('LeaderboardScene'); }
@@ -11,11 +11,11 @@ export default class LeaderboardScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#101d30');
     const panel = document.createElement('section');
     panel.className = 'leaderboard-panel';
-    panel.innerHTML = `<h1>金幣排行榜</h1><p class="lb-subtitle">全球前 20 名 · 依每局金幣由高到低排序</p>
+    panel.innerHTML = `<h1>金幣排行榜</h1><p class="lb-subtitle">全球前 50 名 · 依每局金幣由高到低排序</p>
       <p class="lb-run"></p><form><label for="lb-name">玩家姓名</label><div class="lb-entry"><input id="lb-name" autocomplete="nickname" placeholder="輸入姓名（最多20字）" maxlength="40" required><button type="submit">登錄本局</button></div></form>
-      <p class="lb-note">姓名與金幣會公開顯示。每局可登錄一次，同金幣並列名次。</p>
+      <p class="lb-note">姓名、角色與金幣會公開顯示。每局可登錄一次，同金幣並列名次。</p>
       <p class="lb-status" role="status" aria-live="polite"></p>
-      <div class="lb-scroll"><table><thead><tr><th>名次</th><th>玩家</th><th>金幣</th></tr></thead><tbody></tbody></table></div>
+      <div class="lb-scroll"><table><thead><tr><th>名次</th><th>玩家</th><th class="lb-character">角色</th><th>金幣</th></tr></thead><tbody></tbody></table></div>
       <div class="lb-actions"><button class="lb-refresh">重新整理</button><button class="lb-back">返回本局統計</button><button class="lb-home">回主畫面</button></div>`;
     const layout = document.createElement('div');
     layout.className = 'lb-layout';
@@ -27,7 +27,7 @@ export default class LeaderboardScene extends Phaser.Scene {
     this.input = panel.querySelector('input');
     this.submitButton = this.form.querySelector('button');
     this.refreshButton = panel.querySelector('.lb-refresh');
-    panel.querySelector('.lb-run').textContent = result ? `本局取得 ${result.coinsEarned} 金幣` : '無可登錄的本局紀錄';
+    panel.querySelector('.lb-run').textContent = result ? `${leaderboardCharacterName(result.characterId)} · 本局取得 ${result.coinsEarned} 金幣` : '無可登錄的本局紀錄';
     this.input.value = result?.leaderboardName || '';
     this.submitButton.disabled = !result || result.leaderboardSubmitted || !leaderboardConfigured;
     if (result?.leaderboardSubmitted) this.submitButton.textContent = '已登錄';
@@ -66,7 +66,7 @@ export default class LeaderboardScene extends Phaser.Scene {
       const body = this.panel.querySelector('tbody'); body.replaceChildren();
       for (const row of rows) {
         const tr = document.createElement('tr');
-        for (const value of [row.rank, row.player_name, row.coins]) {
+        for (const value of [row.rank, row.player_name, leaderboardCharacterName(row.character_id), row.coins]) {
           const td = document.createElement('td'); td.textContent = String(value); tr.append(td);
         }
         body.append(tr);

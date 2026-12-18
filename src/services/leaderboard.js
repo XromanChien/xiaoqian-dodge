@@ -1,6 +1,19 @@
 import { supabase, leaderboardConfigured } from './supabaseClient.js';
 export { leaderboardConfigured } from './supabaseClient.js';
 
+const CHARACTER_NAMES = new Map([
+  ['xiaoqian', '小錢'],
+  ['kaka', '咔咔'],
+  ['laifu', '賴斧'],
+]);
+
+export function leaderboardCharacterName(id) {
+  return CHARACTER_NAMES.get(id) ?? '未記錄';
+}
+
+const missingRpc = error => ['PGRST202', '42883'].includes(error?.code);
+class CharacterLeaderboardUnavailable extends Error {}
+
 export function normalizePlayerName(value) {
   const name = String(value ?? '').normalize('NFKC').trim().replace(/\s+/g, ' ');
   if (!name || [...name].length > 20 || /[\p{Cc}\p{Cf}<>]/u.test(name)) {
@@ -20,6 +33,7 @@ async function withRequest(action, signal) {
   } catch (error) {
     if (signal?.aborted) throw error;
     if (controller.signal.aborted) throw new Error('連線逾時，請重試；同一局不會重複登錄。');
+    if (error instanceof CharacterLeaderboardUnavailable) throw error;
     throw new Error('排行榜暫時無法連線，請確認網路後重試。');
   } finally {
     clearTimeout(timer); signal?.removeEventListener('abort', abort);
@@ -27,11 +41,12 @@ async function withRequest(action, signal) {
 }
 export function fetchLeaderboard(signal) {
   return withRequest(async requestSignal => {
-    // 讀取排行榜
-    const { data, error: leaderboardError } = await supabase.rpc('get_coin_leaderboard')
-      .abortSignal(requestSignal);
-    if (leaderboardError) throw leaderboardError;
-    return data ?? [];
+    let response = await supabase.rpc('get_coin_leaderboard_v2').abortSignal(requestSignal);
+    if (missingRpc(response.error)) {
+      response = await supabase.rpc('get_coin_leaderboard').abortSignal(requestSignal);
+    }
+    if (response.error) throw response.error;
+    return response.data ?? [];
   }, signal);
 }
 export function submitRun(result, playerName, signal) {
@@ -41,12 +56,17 @@ export function submitRun(result, playerName, signal) {
   // ResultScene normally creates this ID. Keep it unchanged for retries/back navigation.
   result.runId ??= crypto.randomUUID();
   return withRequest(async requestSignal => {
-    // 提交分數
-    const { error } = await supabase.rpc('submit_coin_run', {
+    const params = {
       p_run_id: result.runId,
       p_player_name: playerName,
       p_coins: coins,
+    };
+    const characterId = result.characterId;
+    if (!CHARACTER_NAMES.has(characterId)) throw new CharacterLeaderboardUnavailable('本局缺少角色資料，請重新開始一局。');
+    const { error } = await supabase.rpc('submit_coin_run_v2', {
+      ...params, p_character_id: characterId,
     }).abortSignal(requestSignal);
+    if (missingRpc(error)) throw new CharacterLeaderboardUnavailable('排行榜後台尚未開通角色登錄。請保留此頁，稍後重新登錄。');
     if (error) throw error;
   }, signal);
 }
