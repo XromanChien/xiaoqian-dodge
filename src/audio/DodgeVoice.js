@@ -6,6 +6,10 @@ import kakaDodgeUrl from './clips/kaka/dodge.wav';
 import kakaAttackUrl from './clips/kaka/attack.wav';
 import kakaGuardUrl from './clips/kaka/guard.wav';
 
+import laifuDodgeUrl from './clips/laifu/dodge.wav';
+import laifuAttackUrl from './clips/laifu/attack.wav';
+import laifuGuardUrl from './clips/laifu/guard.wav';
+
 export const ACTION_VOICES = {
   dodge: { key: 'xiaoqian-dodge-voice', url: dodgeUrl },
   attack: { key: 'xiaoqian-attack-voice', url: attackUrl },
@@ -14,6 +18,11 @@ export const ACTION_VOICES = {
 
 export const CHARACTER_ACTION_VOICES = {
   xiaoqian: ACTION_VOICES,
+  laifu: {
+    dodge: { key: 'laifu-dodge-voice', url: laifuDodgeUrl },
+    attack: { key: 'laifu-attack-voice', url: laifuAttackUrl },
+    guard: { key: 'laifu-guard-voice', url: laifuGuardUrl },
+  },
   kaka: {
     dodge: { key: 'kaka-dodge-voice', url: kakaDodgeUrl },
     attack: { key: 'kaka-attack-voice', url: kakaAttackUrl },
