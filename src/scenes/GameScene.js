@@ -12,7 +12,7 @@ import StageManager from '../managers/StageManager.js';
 import ObstacleManager from '../managers/ObstacleManager.js';
 import CoinManager from '../managers/CoinManager.js';
 import { createCharacterAppearance } from '../world/characterAppearance.js';
-import { bankCoins, calculateScore } from '../storage/coinStorage.js';
+import { calculateScore } from '../storage/coinStorage.js';
 import { BACKGROUNDS } from '../data/backgrounds.js';
 import StageBackdrop from '../world/StageBackdrop.js';
 
@@ -160,10 +160,9 @@ export default class GameScene extends Phaser.Scene {
       distance_m: Math.floor(this.stageManager.distance),
       coins_earned: this.coinsEarned,
     });
-    const wallet = bankCoins(this.coinsEarned);
     this.scene.start('ResultScene', { reason, characterId: this.characterId, distance: this.stageManager.distance,
       lap: this.stageManager.lap, health: this.health, stage: this.stageManager.currentStage,
-      coinsEarned: this.coinsEarned, totalCoins: wallet.total, coinsSaved: wallet.saved,
+      coinsEarned: this.coinsEarned,
       score: calculateScore(this.stageManager.distance, this.coinsEarned) });
   }
 

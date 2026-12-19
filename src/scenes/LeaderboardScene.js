@@ -1,5 +1,6 @@
 import { playButtonSound } from '../audio/buttonSounds.js';
 import Phaser from 'phaser';
+import { bankCoins } from '../storage/coinStorage.js';
 import { fetchLeaderboard, submitRun, normalizePlayerName, leaderboardConfigured, leaderboardCharacterName } from '../services/leaderboard.js';
 
 export default class LeaderboardScene extends Phaser.Scene {
@@ -13,7 +14,7 @@ export default class LeaderboardScene extends Phaser.Scene {
     panel.className = 'leaderboard-panel';
     panel.innerHTML = `<h1>金幣排行榜</h1><p class="lb-subtitle">全球前 100 名 · 依每局金幣由高到低排序</p>
       <p class="lb-run"></p><form><label for="lb-name">玩家姓名</label><div class="lb-entry"><input id="lb-name" autocomplete="nickname" placeholder="輸入姓名（最多20字）" maxlength="40" required><button type="submit">登錄本局</button></div></form>
-      <p class="lb-note">姓名、角色與金幣會公開顯示。每局可登錄一次，同金幣並列名次。</p>
+      <p class="lb-note">姓名、角色與金幣會公開顯示。每局可登錄一次，成功登錄後，本局金幣才會存入錢包。</p>
       <p class="lb-status" role="status" aria-live="polite"></p>
       <div class="lb-scroll"><table><thead><tr><th>名次</th><th>玩家</th><th class="lb-character">角色</th><th>金幣</th></tr></thead><tbody></tbody></table></div>
       <div class="lb-actions"><button class="lb-refresh">重新整理</button><button class="lb-back">返回本局統計</button><button class="lb-home">回主畫面</button></div>`;
@@ -29,8 +30,8 @@ export default class LeaderboardScene extends Phaser.Scene {
     this.refreshButton = panel.querySelector('.lb-refresh');
     panel.querySelector('.lb-run').textContent = result ? `${leaderboardCharacterName(result.characterId)} · 本局取得 ${result.coinsEarned} 金幣` : '無可登錄的本局紀錄';
     this.input.value = result?.leaderboardName || '';
-    this.submitButton.disabled = !result || result.leaderboardSubmitted || !leaderboardConfigured;
-    if (result?.leaderboardSubmitted) this.submitButton.textContent = '已登錄';
+    this.submitButton.disabled = !result || result.coinsSaved || (!result.leaderboardSubmitted && !leaderboardConfigured);
+    if (result?.leaderboardSubmitted) this.submitButton.textContent = result.coinsSaved ? '已入帳' : '重試入帳';
     this.form.onsubmit = event => { event.preventDefault(); playButtonSound(this); this.submit(); };
     this.refreshButton.onclick = () => { playButtonSound(this); this.refresh(); };
     const backButton = panel.querySelector('.lb-back');
@@ -56,7 +57,7 @@ export default class LeaderboardScene extends Phaser.Scene {
     });
     this.refresh();
   }
-  async refresh() {
+  async refresh(successMessage) {
     if (this.busy) return;
     this.busy = true; this.refreshButton.disabled = true;
     this.status.textContent = '正在讀取排名…';
@@ -71,34 +72,47 @@ export default class LeaderboardScene extends Phaser.Scene {
         }
         body.append(tr);
       }
-      this.status.textContent = rows.length ? '已更新最新排名' : '目前還沒有紀錄，成為第一位挑戰者！';
+      this.status.textContent = successMessage ?? (rows.length ? '已更新最新排名' : '目前還沒有紀錄，成為第一位挑戰者！');
     } catch (error) {
-      if (!this.controller.signal.aborted) this.status.textContent = error.message;
+      if (!this.controller.signal.aborted) this.status.textContent = successMessage ? successMessage + '，排行更新失敗。' : error.message;
     } finally {
       this.busy = false; this.refreshButton.disabled = false;
     }
   }
   async submit() {
-    if (this.busy || !this.result || this.result.leaderboardSubmitted || !leaderboardConfigured) return;
-    let name;
-    try { name = normalizePlayerName(this.input.value); }
-    catch (error) { this.status.textContent = error.message; return; }
-    this.result.leaderboardName = name;
+    const result = this.result;
+    if (this.busy || !result || result.coinsSaved || (!result.leaderboardSubmitted && !leaderboardConfigured)) return;
+    if (!result.leaderboardSubmitted) {
+      try { result.leaderboardName = normalizePlayerName(this.input.value); }
+      catch (error) { this.status.textContent = error.message; return; }
+    }
+    const navigation = this.panel.querySelectorAll('.lb-back, .lb-home');
+    navigation.forEach(button => { button.disabled = true; });
     this.busy = true; this.submitButton.disabled = true; this.refreshButton.disabled = true;
-    this.status.textContent = '正在登錄本局…';
+    const signal = this.controller.signal;
+    this.status.textContent = result.leaderboardSubmitted ? '正在存入金幣…' : '正在登錄本局…';
     try {
-      await submitRun(this.result, name, this.controller.signal);
-      if (this.controller.signal.aborted) return;
-      this.result.leaderboardSubmitted = true;
-      this.submitButton.textContent = '已登錄';
+      if (!result.leaderboardSubmitted) {
+        await submitRun(result, result.leaderboardName, signal);
+        result.leaderboardSubmitted = true;
+      }
+      result.coinsSaved = bankCoins(result.coinsEarned).saved;
+      if (signal.aborted) return;
+      this.submitButton.textContent = result.coinsSaved ? '已入帳' : '重試入帳';
+      if (!result.coinsSaved) {
+        this.status.textContent = '本局已登錄，但瀏覽器無法儲存金幣。請確認儲存設定後重試入帳。';
+        return;
+      }
       this.busy = false;
-      await this.refresh();
+      await this.refresh('登錄成功，本局金幣已存入錢包');
     } catch (error) {
-      if (!this.controller.signal.aborted) this.status.textContent = error.message;
+      if (!signal.aborted) this.status.textContent = error.message;
     } finally {
-      this.busy = false; this.refreshButton.disabled = false;
-      this.submitButton.disabled = Boolean(this.result.leaderboardSubmitted);
+      if (!signal.aborted) {
+        this.busy = false; this.refreshButton.disabled = false;
+        this.submitButton.disabled = result.coinsSaved;
+        navigation.forEach(button => { button.disabled = false; });
+      }
     }
   }
 }
-

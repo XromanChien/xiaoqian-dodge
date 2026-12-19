@@ -8,7 +8,7 @@ const CHARACTER_NAMES = new Map([
 ]);
 
 export function leaderboardCharacterName(id) {
-  return CHARACTER_NAMES.get(id) ?? '未記錄';
+  return CHARACTER_NAMES.get(id) ?? '-';
 }
 
 const missingRpc = error => ['PGRST202', '42883'].includes(error?.code);
