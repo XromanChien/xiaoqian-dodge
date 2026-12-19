@@ -1,6 +1,6 @@
 # 線上金幣排行榜啟用
 
-1. 建立或選擇Supabase專案，在 SQL Editor 依序執行 leaderboard.sql 與 leaderboard-character.sql。此腳本啟用RLS、禁止直接表格存取，只開放登錄和讀取前50名的RPC。
+1. 建立或選擇Supabase專案，在 SQL Editor 依序執行 leaderboard.sql、leaderboard-character.sql 與 leaderboard-top-100.sql。此腳本啟用RLS、禁止直接表格存取，只開放登錄和讀取前 100 名的 RPC。
 2. 複製.env.example為.env.local，填入Project URL及publishable key（或anon public key），重啟Vite。不要使用service_role／secret key。
 3. GitHub repository Settings → Secrets and variables → Actions → Variables，新增VITE_SUPABASE_URL與VITE_SUPABASE_PUBLISHABLE_KEY，再執行Pages部署流程。這兩項是公開前端設定，不是後端管理金鑰。
 4. 真實驗收：兩個不同瀏覽器各完成一局、姓名登錄後看到同一份排名；確認同局重試只有一筆、同金幣並列、匿名無法直接修改／刪除coin_runs。
@@ -16,3 +16,5 @@
 既有專案從前 20 名升級至前 50 名時，只需在 Supabase SQL Editor 執行 leaderboard-top-50.sql。該檔只更新舊版讀榜函式，保留資料與權限。
 
 既有專案要啟用排行榜角色欄時，執行 leaderboard-character.sql。新版以 v2 RPC 讀取前 50 名並登錄角色，舊版 RPC 仍可用。既有紀錄與仍由舊版送出的紀錄顯示「未記錄」。請先更新資料庫再部署新版；更新前新版可讀取舊榜，帶角色的登錄會提示尚未開通並允許重試。
+
+已啟用角色欄的既有專案可執行 leaderboard-top-100.sql，將兩個讀榜函式更新為前 100 名。

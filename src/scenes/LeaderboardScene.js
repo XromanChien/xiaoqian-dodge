@@ -11,7 +11,7 @@ export default class LeaderboardScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#101d30');
     const panel = document.createElement('section');
     panel.className = 'leaderboard-panel';
-    panel.innerHTML = `<h1>金幣排行榜</h1><p class="lb-subtitle">全球前 50 名 · 依每局金幣由高到低排序</p>
+    panel.innerHTML = `<h1>金幣排行榜</h1><p class="lb-subtitle">全球前 100 名 · 依每局金幣由高到低排序</p>
       <p class="lb-run"></p><form><label for="lb-name">玩家姓名</label><div class="lb-entry"><input id="lb-name" autocomplete="nickname" placeholder="輸入姓名（最多20字）" maxlength="40" required><button type="submit">登錄本局</button></div></form>
       <p class="lb-note">姓名、角色與金幣會公開顯示。每局可登錄一次，同金幣並列名次。</p>
       <p class="lb-status" role="status" aria-live="polite"></p>
