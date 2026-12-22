@@ -1,3 +1,5 @@
+const COIN_VALUE = 10;
+
 export const COIN_PATTERNS = {
   single: lane => [{ lane, offset: 0 }],
   line: lane => Array.from({ length: 5 }, (_, i) => ({ lane, offset: i * 0.04 })),
@@ -65,13 +67,13 @@ export default class CoinManager {
         this.effects.delete(shape);
         shape.destroy();
       } });
-    const label = this.scene.add.text(this.character.x, this.character.y - 80, '+1', {
+    const label = this.scene.add.text(this.character.x, this.character.y - 80, '+' + COIN_VALUE, {
       fontFamily: 'system-ui, sans-serif', fontSize: '32px', color: '#ffe48a',
     }).setOrigin(0.5).setDepth(9001);
     this.effects.add(label);
     this.scene.tweens.add({ targets: label, y: label.y - 60, alpha: 0, duration: 450,
       onComplete: () => { this.effects.delete(label); label.destroy(); } });
-    this.onCollect(1);
+    this.onCollect(COIN_VALUE);
   }
 
   update(delta, speed) {
