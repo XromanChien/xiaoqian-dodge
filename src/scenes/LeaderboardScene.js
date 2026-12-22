@@ -13,8 +13,8 @@ export default class LeaderboardScene extends Phaser.Scene {
     const panel = document.createElement('section');
     panel.className = 'leaderboard-panel';
     panel.innerHTML = `<h1>金幣排行榜</h1><p class="lb-subtitle">全球前 100 名 · 依每局金幣由高到低排序</p>
-      <p class="lb-run"></p><form><label for="lb-name">玩家姓名</label><div class="lb-entry"><input id="lb-name" autocomplete="nickname" placeholder="輸入姓名（最多16字）" maxlength="32" required><button type="submit">登錄本局</button></div></form>
-      <p class="lb-note">要登錄排行榜，金幣才會記錄在你的遊戲中喔！<br>公開榜姓名前會加上「×10 」，每局可登錄一次。</p>
+      <p class="lb-run"></p><form><label for="lb-name">玩家姓名</label><div class="lb-entry"><input id="lb-name" autocomplete="nickname" placeholder="輸入姓名（最多20字）" maxlength="40" required><button type="submit">登錄本局</button></div></form>
+      <p class="lb-note">要登錄排行榜，金幣才會記錄在你的遊戲中喔！<br>姓名、角色與金幣會公開顯示，每局可登錄一次。</p>
       <p class="lb-status" role="status" aria-live="polite"></p>
       <div class="lb-scroll"><table><thead><tr><th>名次</th><th>玩家</th><th class="lb-character">角色</th><th>金幣</th></tr></thead><tbody></tbody></table></div>
       <div class="lb-actions"><button class="lb-refresh">重新整理</button><button class="lb-back">返回本局統計</button><button class="lb-home">回主畫面</button></div>`;

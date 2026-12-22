@@ -16,8 +16,8 @@ class CharacterLeaderboardUnavailable extends Error {}
 
 export function normalizePlayerName(value) {
   const name = String(value ?? '').normalize('NFKC').trim().replace(/\s+/g, ' ');
-  if (!name || [...name].length > 16 || /[\p{Cc}\p{Cf}<>]/u.test(name)) {
-    throw new Error('請輸入 1～16 字姓名，不能含控制字元或 < >。');
+  if (!name || [...name].length > 20 || /[\p{Cc}\p{Cf}<>]/u.test(name)) {
+    throw new Error('請輸入 1～20 字姓名，不能含控制字元或 < >。');
   }
   return name;
 }
@@ -58,7 +58,7 @@ export function submitRun(result, playerName, signal) {
   return withRequest(async requestSignal => {
     const params = {
       p_run_id: result.runId,
-      p_player_name: '×10 ' + playerName,
+      p_player_name: playerName,
       p_coins: coins,
     };
     const characterId = result.characterId;
