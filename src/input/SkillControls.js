@@ -36,7 +36,7 @@ export default class SkillControls {
       button.plate.setAlpha(unavailable ? 0.45 : 1);
       button.title.setAlpha(unavailable ? 0.5 : 1);
       button.hint.setText(selected ? (remaining / 1000).toFixed(1) + ' 秒' : cooldown > 0 ? '冷卻 ' + Math.ceil(cooldown / 1000) + ' 秒' : active ? '稍候' : button.subtitle);
-      button.meter.setScale(selected ? remaining / SKILLS[active.kind].durationMs : cooldown > 0 ? 1 - cooldown / SKILLS.guard.cooldownMs : active ? 0 : 1, 1);
+      button.meter.setScale(selected ? remaining / SKILLS[active.kind].durationMs : cooldown > 0 ? 1 - cooldown / this.skills.guardCooldownTotalMs : active ? 0 : 1, 1);
     }
     this.aura.setVisible(this.skills.invincible).setPosition(this.scene.character.x, this.scene.character.y - 40);
     if (this.skills.invincible) this.aura.setAlpha(0.7 + 0.2 * Math.sin(active.elapsed / 85));

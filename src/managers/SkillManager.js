@@ -1,10 +1,11 @@
-import { SKILLS } from '../data/skills.js';
+import { SKILLS, guardCooldownFor } from '../data/skills.js';
 
 // One activation path for pointer and keyboard. Durations use gameplay time.
 export default class SkillManager {
   constructor(scene) {
     this.scene = scene;
     this.active = null;
+    this.guardCooldownTotalMs = guardCooldownFor(scene.characterId);
     this.guardCooldownMs = 0;
     this.lastHit = false;
     this.destroyed = false;
@@ -33,7 +34,7 @@ export default class SkillManager {
     const duration = SKILLS[state.kind].durationMs;
     if (state.elapsed >= duration) {
       if (state.kind === 'guard') {
-        this.guardCooldownMs = Math.max(0, SKILLS.guard.cooldownMs - (state.elapsed - duration));
+        this.guardCooldownMs = Math.max(0, this.guardCooldownTotalMs - (state.elapsed - duration));
       }
       this.active = null;
     }

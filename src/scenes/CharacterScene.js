@@ -1,5 +1,6 @@
 import { primaryButton } from '../ui/navigationUi.js';
 import { playButtonSound } from '../audio/buttonSounds.js';
+import { guardCooldownFor } from '../data/skills.js';
 import Phaser from 'phaser';
 import { selectCharacter } from '../storage/profileStorage.js';
 import { artBackground, artHotspot, artLabel, artPanel } from '../ui/artUi.js';
@@ -41,10 +42,12 @@ export default class CharacterScene extends Phaser.Scene {
     artPanel(this, 578, 1230, 310, 123, 0x071a36, 0.96);
     this.intro = this.add.text(450, 946, '', { fontFamily: 'system-ui, Microsoft JhengHei',
       fontSize: '18px', color: '#ffffff', lineSpacing: 9, wordWrap: { width: 225 } });
-    artPanel(this, 555, 1375, 363, 40, 0x071a36, 0.94);
-    artLabel(this, 736, 1395, '能力相同 · 能力條僅為展示', 17, '#bdefff');
+
+
     // The approved Laifu panel includes its own illustrated labels and cards. Existing interactive zones remain active underneath.
     this.laifuSelection = artBackground(this, 'laifu-selection').setVisible(false);
+    artPanel(this, 555, 1375, 363, 40, 0x071a36, 1);
+    this.guardInfo = artLabel(this, 736, 1395, '', 17, '#bdefff');
     this.status = this.add.text(360,1245,'',{fontFamily:'system-ui',fontSize:'20px',color:'#ffcc99'}).setOrigin(.5);
     this.previewCharacter('xiaoqian');
   }
@@ -89,6 +92,7 @@ export default class CharacterScene extends Phaser.Scene {
       if(selected) card.tween.resume(); else card.tween.pause();
     }
     this.intro.setText(data.intro);
+    this.guardInfo.setText('無敵冷卻 ' + guardCooldownFor(data.id) / 1000 + ' 秒 · 能力條僅為展示');
     this.status.setText('');
   }
 }
